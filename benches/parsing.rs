@@ -1,5 +1,6 @@
 use agprefs::Agpref;
-use criterion::{black_box, criterion_group, criterion_main, Criterion};
+use std::hint::black_box;
+use criterion::{criterion_group, criterion_main, Criterion};
 
 fn criterion_benchmark(c: &mut Criterion) {
     const BASIC: &str = include_str!(concat!(
