@@ -119,7 +119,6 @@ impl<'v> Value<'v> {
     mut_getter!(get_mut_string, Cow<'v, str>, String);
     mut_getter!(get_mut_values, Vec<Value<'v>>, Values);
     mut_getter!(get_mut_struct, HashMap<Cow<'v, str>, Value<'v>>, Struct);
-
 }
 
 #[cfg(feature = "serde")]
@@ -198,8 +197,7 @@ impl<'de: 'v, 'v> Deserialize<'de> for Value<'v> {
             where
                 E: Error,
             {
-                // TODO: Try to make this 0 copy
-                Ok(Value::String(Cow::Owned(v.to_string())))
+                Ok(Value::String(Cow::Borrowed(v)))
             }
             fn visit_string<E>(self, v: String) -> Result<Self::Value, E>
             where
