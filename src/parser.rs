@@ -102,8 +102,15 @@ pub fn take_eov(s: &str) -> IResult<&str, &str> {
     take_till1(|c| c == ',' || c == ' ' || c == '}' || c == '\n')(s)
 }
 
-fn quote(s: &str) -> IResult<&str, &str> {
-    recognize((multispace0, tag("\""), multispace0)).parse(s)
+/// Opening quote: skips whitespace before the `"` only, so leading
+/// whitespace inside the string is kept.
+fn open_quote(s: &str) -> IResult<&str, &str> {
+    recognize((multispace0, tag("\""))).parse(s)
+}
+
+/// Closing quote: skips whitespace after the `"`.
+fn close_quote(s: &str) -> IResult<&str, &str> {
+    recognize((tag("\""), multispace0)).parse(s)
 }
 
 fn equals(s: &str) -> IResult<&str, &str> {
@@ -137,9 +144,9 @@ pub fn get_value(s: &str) -> IResult<&str, Value> {
 }
 
 fn get_string(s: &str) -> IResult<&str, std::borrow::Cow<'_, str>> {
-    let (s, _) = quote(s)?;
+    let (s, _) = open_quote(s)?;
     let (s, text) = esc(s)?;
-    let (s, _) = quote(s)?;
+    let (s, _) = close_quote(s)?;
 
     Ok((s, text))
 }
@@ -225,9 +232,9 @@ fn get_struct(s: &str) -> IResult<&str, IndexMap<Cow<'_, str>, Value<'_>>> {
 
 #[cfg(feature = "namedlist")]
 fn get_namedlist<'v>(s: &'v str) -> IResult<&'v str, Value<'v>> {
-    let (s, _) = quote(s)?;
+    let (s, _) = open_quote(s)?;
     let (s, text) = esc(s)?;
-    let (s, _) = quote(s)?;
+    let (s, _) = close_quote(s)?;
 
     use std::borrow::Borrow;
     let (ts, kv) = get_key_value(text.borrow()).map_err(|_| {

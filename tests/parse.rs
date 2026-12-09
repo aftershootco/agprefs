@@ -99,3 +99,15 @@ pub fn serialize_metadata() {
     let agpref2 = serde_json::from_str(&out).unwrap();
     assert_eq!(agpref, agpref2);
 }
+
+#[test]
+pub fn string_keeps_surrounding_whitespace() {
+    let input = "s = {\nleading = \"  lead\",\ntrailing = \"trail  \",\nblank = \"   \",\nempty = \"\"\n}\n";
+    let x = Agpref::parse(input).unwrap();
+    let s = x.values.get_struct().unwrap();
+    let get = |k: &str| s.get(k).unwrap().get_string().unwrap();
+    assert_eq!(get("leading"), "  lead");
+    assert_eq!(get("trailing"), "trail  ");
+    assert_eq!(get("blank"), "   ");
+    assert_eq!(get("empty"), "");
+}
