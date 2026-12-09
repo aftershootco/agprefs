@@ -130,7 +130,6 @@
           subcrates = [
             "agprefstojson"
             "agprefstojson-python"
-            "nu_from_agp"
           ];
         in
           # Both spellings are exposed, pointing at the same derivations:
