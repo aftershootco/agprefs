@@ -1,10 +1,10 @@
 use pyo3::exceptions::*;
-use pyo3::{pyfunction, pymodule, PyResult};
+use pyo3::prelude::*;
 
 #[pyfunction]
 pub fn encode(input: &str) -> PyResult<String> {
     Ok(serde_json::to_string_pretty(
-        &agprefs::Agpref::from_str(input).map_err(|e| PySyntaxError::new_err(format!("{}", e)))?,
+        &agprefs::Agpref::parse(input).map_err(|e| PySyntaxError::new_err(format!("{}", e)))?,
     )
     .map_err(|e| PyValueError::new_err(format!("{}", e)))?)
 }
@@ -18,8 +18,8 @@ pub fn decode(input: &str) -> PyResult<String> {
 }
 
 #[pymodule]
-fn agprefstojson(_py: pyo3::Python, m: &pyo3::prelude::PyModule) -> PyResult<()> {
-    m.add_function(pyo3::wrap_pyfunction!(encode, m)?)?;
-    m.add_function(pyo3::wrap_pyfunction!(decode, m)?)?;
+fn agprefstojson(m: &Bound<'_, PyModule>) -> PyResult<()> {
+    m.add_function(wrap_pyfunction!(encode, m)?)?;
+    m.add_function(wrap_pyfunction!(decode, m)?)?;
     Ok(())
 }

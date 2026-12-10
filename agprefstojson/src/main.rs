@@ -29,7 +29,7 @@ fn main() -> anyhow::Result<()> {
             println!("{}", agprefs);
         }
     } else {
-        let agprefs = agprefs::Agpref::from_str(&input)?;
+        let agprefs = agprefs::Agpref::parse(&input)?;
         let ajson = serde_json::to_string_pretty(&agprefs)?;
         if let Some(ref output) = args.output {
             std::fs::write(output, ajson)?;

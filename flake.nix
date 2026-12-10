@@ -118,7 +118,19 @@
             }
             // lib.optionalAttrs (!pkgs.stdenv.isDarwin) {
               llvm-cov = craneLibLLvmTools.cargoLlvmCov (commonArgs // {inherit cargoArtifacts;});
-            };
+            }
+            # The sub-crates are not workspace members and keep their own
+            # Cargo.lock, so the root `audit` check does not see them.
+            // lib.genAttrs' subcrates (dir:
+              lib.nameValuePair "audit-${dir}" (craneLib.cargoAudit {
+                inherit src advisory-db;
+                pname = dir;
+                cargoAuditExtraArgs = "--no-yanked --file ${dir}/Cargo.lock";
+              }));
+          subcrates = [
+            "agprefstojson"
+            "agprefstojson-python"
+          ];
         in
           # Both spellings are exposed, pointing at the same derivations:
           # `nix flake check` and the CI matrix read the prefixed names, while
