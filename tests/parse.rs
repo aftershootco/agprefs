@@ -111,3 +111,14 @@ pub fn string_keeps_surrounding_whitespace() {
     assert_eq!(get("blank"), "   ");
     assert_eq!(get("empty"), "");
 }
+
+#[cfg(feature = "composer")]
+#[test]
+fn write_reports_buffered_errors() {
+    let mut buf = [0; 1];
+    let result = Agpref::with_name("s").write(&mut buf[..]);
+    assert!(matches!(
+        result,
+        Err(agprefs::Errors::Io(e)) if e.kind() == std::io::ErrorKind::WriteZero
+    ));
+}
