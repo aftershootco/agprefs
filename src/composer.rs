@@ -9,6 +9,12 @@ impl Agpref<'_> {
         let mut bw = BufWriter::new(&mut w);
         let cfw = cookie_factory::WriteContext::from(&mut bw);
         gen_agpref(self, cfw)?;
+        bw.into_inner().map_err(|e| {
+            let (err, writer) = e.into_parts();
+            // Discard the unwritten bytes so Drop doesn't retry the failed write.
+            let _ = writer.into_parts();
+            err
+        })?;
         Ok(())
     }
     /// Write the struct to a string
